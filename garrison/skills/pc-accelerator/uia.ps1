@@ -1,11 +1,16 @@
 # Garrison PC Accelerator - masaustu uygulamalari icin UI Automation yardimcisi (kurulumsuz, Windows'un kendi UIA'si)
 # Ekran goruntusu yerine metin doner. Tarayicilara ve terminallere bilerek dokunmaz.
+# ARKA PLAN MODU (varsayilan, 02.12.2026): kullanici PC'yi kullanirken is yapar. Fareyi oynatmaz, pencereyi one getirmez,
+#   simge durumundaki pencereyi geri yuklemez, odagi calmaz. Fare/odak gerekiyorsa isi YAPMAZ, nedenini soyler.
+#   -Onde: fare/odak kullanimina izin verir; yine de once kullanici -BostaSn saniye bosta kalana kadar bekler (en cok 30 sn),
+#   isten sonra fare konumunu ve onceki one pencereyi geri koyar. Bu betigin kendisi de dusuk oncelikle (BelowNormal) calisir.
 # Kullanim:
 #   uia.ps1 pencereler [-Ara metin]
+#   uia.ps1 bosta                                       (kullanici kac sn'dir bosta + on pencere)
 #   uia.ps1 liste  -Pencere <hwnd|baslik|surec> [-Ad metin] [-Tur Button,Edit,...] [-Max 60]
 #   uia.ps1 oku    -Pencere ...                         (gorunen metinler)
-#   uia.ps1 tikla  -Pencere ... -Ad 'Hesap ekle' [-Tur Button] [-Sira 1]
-#   uia.ps1 yaz    -Pencere ... [-Ad 'alan adi'] -Metin 'deger'
+#   uia.ps1 tikla  -Pencere ... -Ad 'Hesap ekle' [-Tur Button] [-Sira 1] [-Onde]
+#   uia.ps1 yaz    -Pencere ... [-Ad 'alan adi'] -Metin 'deger' [-Onde]
 #   uia.ps1 bekle  -Pencere ... -Ad 'Basarili' [-Sure 30]
 #   uia.ps1 kapat  -Pencere <hwnd>                      (tek pencereyi kapatir)
 param(
@@ -17,14 +22,18 @@ param(
     [string]$Ara = '',
     [int]$Sira = 1,
     [int]$Max = 60,
-    [int]$Sure = 30
+    [int]$Sure = 30,
+    [switch]$Onde,
+    [int]$BostaSn = 5
 )
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal' } catch {}   # kullanicinin PC'sini yavaslatma
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $A = [Windows.Automation.AutomationElement]
 $TS = [Windows.Automation.TreeScope]
 $sw = [Diagnostics.Stopwatch]::StartNew()
+$script:Not = ''
 
 # Bu yardimci bu sureclere dokunmaz: tarayicilar Claude in Chrome / playwright-cli ile,
 # terminaller Bash/PowerShell araciyla kullanilir (computer-use sinirlarini dolanmamak icin).
@@ -32,18 +41,33 @@ $yasak = '^(chrome|msedge|firefox|brave|opera|vivaldi|iexplore|WindowsTerminal|O
 
 if (-not ('Garrison.U32' -as [type])) {
     Add-Type -Namespace Garrison -Name U32 -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
+[StructLayout(LayoutKind.Sequential)] public struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
 [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+[DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LASTINPUTINFO i);
+[DllImport("kernel32.dll")] public static extern uint GetTickCount();
 [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);
 [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+public static uint IdleMs() {
+    LASTINPUTINFO i = new LASTINPUTINFO();
+    i.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
+    GetLastInputInfo(ref i);
+    return unchecked(GetTickCount() - i.dwTime);
+}
 '@
 }
 
 function Surec($el) { try { (Get-Process -Id $el.Current.ProcessId -ErrorAction Stop).ProcessName } catch { '?' } }
 
-function Bitir([string]$m, [int]$kod = 0) { Write-Output ("$m  (" + $sw.ElapsedMilliseconds + ' ms)'); exit $kod }
+function Bitir([string]$m, [int]$kod = 0) {
+    if ($script:Not) { Write-Output $script:Not }
+    Write-Output ("$m  (" + $sw.ElapsedMilliseconds + ' ms)'); exit $kod
+}
 
 function Pencereler {
     $A::RootElement.FindAll($TS::Children, [Windows.Automation.Condition]::TrueCondition) |
@@ -62,11 +86,16 @@ function Pencere-Bul {
     if (-not $w) { Bitir "HATA: pencere yok: $Pencere" 3 }
     $p = Surec $w
     if ($p -match $yasak) { Bitir "RED: '$p' tarayici/terminal; bu yardimci ona dokunmaz" 4 }
-    # Simge durumundaki WebView2/Chromium penceresi icerigini UIA'ya vermez: one getirmeden geri yukle
+    # Simge durumundaki WebView2/Chromium penceresi icerigini UIA'ya vermez. Geri yuklemek pencereyi kullanicinin
+    # ekraninda acar: arka planda dokunma (yalniz not dus), -Onde ile one getirmeden geri yukle.
     $h = [IntPtr]$w.Current.NativeWindowHandle
     if ($h -ne [IntPtr]::Zero -and [Garrison.U32]::IsIconic($h)) {
-        [Garrison.U32]::ShowWindow($h, 4) | Out-Null
-        Start-Sleep -Milliseconds 600
+        if ($Onde) {
+            [Garrison.U32]::ShowWindow($h, 4) | Out-Null
+            Start-Sleep -Milliseconds 600
+        } else {
+            $script:Not = 'NOT: pencere simge durumunda; WebView2 (yeni Outlook vb.) icerigi gorunmeyebilir. Arka planda geri yuklenmez; gerekirse -Onde'
+        }
     }
     return $w
 }
@@ -109,8 +138,24 @@ function Tanit($e) {
     "$t '$($c.Name)'$ek"
 }
 
+# Kullanici BostaSn saniye girdi yapmayana kadar bekler (en cok 30 sn); olmazsa fareye dokunmadan vazgecer.
+function Bosta-Bekle {
+    $son = (Get-Date).AddSeconds(30)
+    while ([Garrison.U32]::IdleMs() -lt ($BostaSn * 1000)) {
+        if ((Get-Date) -gt $son) { Bitir "KULLANICI AKTIF: $BostaSn sn bosta kalmadi; fareye/odaga dokunulmadi" 10 }
+        Start-Sleep -Milliseconds 500
+    }
+}
+
 function Fare-Tikla($w, $e) {
+    if (-not $Onde) {
+        Bitir "ARKA PLANDA YAPILAMAZ: oge Invoke/Toggle/Select/Expand desteklemiyor, fare gerekir. Kullanici bostayken -Onde ile dene (fare ve odak sonra geri konur)" 9
+    }
+    Bosta-Bekle
     $h = [IntPtr]$w.Current.NativeWindowHandle
+    $once = [Garrison.U32]::GetForegroundWindow()
+    $nokta = New-Object Garrison.U32+POINT
+    [Garrison.U32]::GetCursorPos([ref]$nokta) | Out-Null
     [Garrison.U32]::ShowWindow($h, 9) | Out-Null
     [Garrison.U32]::SetForegroundWindow($h) | Out-Null
     Start-Sleep -Milliseconds 150
@@ -119,6 +164,9 @@ function Fare-Tikla($w, $e) {
     [Garrison.U32]::SetCursorPos($x, $y) | Out-Null
     [Garrison.U32]::mouse_event(0x2, 0, 0, 0, [IntPtr]::Zero)
     [Garrison.U32]::mouse_event(0x4, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 120
+    [Garrison.U32]::SetCursorPos($nokta.X, $nokta.Y) | Out-Null                       # fareyi geri koy
+    if ($once -ne [IntPtr]::Zero -and $once -ne $h) { [Garrison.U32]::SetForegroundWindow($once) | Out-Null }   # onceki pencereyi geri getir
 }
 
 switch ($Komut) {
@@ -129,6 +177,13 @@ switch ($Komut) {
             "$($w.Current.NativeWindowHandle) | $p | $($w.Current.Name)"
         }
         Bitir 'TAMAM'
+    }
+    'bosta' {
+        $sn = [int]([Garrison.U32]::IdleMs() / 1000)
+        $fg = [Garrison.U32]::GetForegroundWindow()
+        $ad = ''
+        try { $ad = $A::FromHandle($fg).Current.Name } catch {}
+        Bitir ("BOSTA: $sn sn | on pencere: $ad")
     }
     'liste' {
         $w = Pencere-Bul
@@ -173,7 +228,8 @@ switch ($Komut) {
         if (-not $e) { Bitir "YOK: yazilacak alan '$Ad'" 5 }
         $pat = $null
         if ($e.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$pat)) {
-            $e.SetFocus(); $pat.SetValue($Metin)
+            if ($Onde) { Bosta-Bekle; try { $e.SetFocus() } catch {} }   # odak yalniz -Onde ile; arka planda dogrudan deger yazilir
+            try { $pat.SetValue($Metin) } catch { Bitir ("ARKA PLANDA YAPILAMAZ: alan odaksiz deger kabul etmedi (" + $_.Exception.Message + "); kullanici bostayken -Onde ile dene") 9 }
             Bitir ("YAZILDI: " + (Tanit $e))
         }
         Bitir ("HATA: alan deger kabul etmiyor: " + (Tanit $e)) 7
@@ -194,5 +250,5 @@ switch ($Komut) {
         [Garrison.U32]::SendMessage([IntPtr]$w.Current.NativeWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
         Bitir "KAPATILDI: $($w.Current.Name)"
     }
-    default { Bitir "HATA: bilinmeyen komut '$Komut' (pencereler|liste|oku|tikla|yaz|bekle|kapat)" 2 }
+    default { Bitir "HATA: bilinmeyen komut '$Komut' (pencereler|bosta|liste|oku|tikla|yaz|bekle|kapat)" 2 }
 }

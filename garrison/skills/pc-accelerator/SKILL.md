@@ -1,6 +1,6 @@
 ---
 name: pc-accelerator
-description: Windows PC work without screenshots. Picks the cheapest and fastest tool for finding files, driving desktop apps, reading or testing web pages and repeating manual work, with exact commands and limits. Use before taking a screenshot or opening a browser tab, and whenever the user says "you are too slow" on PC tasks. Turkish triggers - PC kullanımı, hızlandır, çok yavaşsın.
+description: Windows PC work without screenshots. Picks the cheapest and fastest tool for finding files, driving desktop apps, reading or testing web pages and repeating manual work, with exact commands and limits. Works in the background by default so the user can keep using the PC (no mouse takeover, no focus stealing). Use before taking a screenshot or opening a browser tab, and whenever the user says "you are too slow" on PC tasks. Turkish triggers - PC kullanımı, hızlandır, çok yavaşsın, arka planda çalış.
 ---
 
 # PC accelerator (Windows)
@@ -35,6 +35,8 @@ powershell -File "${CLAUDE_SKILL_DIR}/uia.ps1" tikla -Pencere <hwnd> -Ad 'Add ac
 powershell -File "${CLAUDE_SKILL_DIR}/uia.ps1" yaz   -Pencere <hwnd> -Ad 'Email' -Metin 'name@example.com'
 powershell -File "${CLAUDE_SKILL_DIR}/uia.ps1" bekle -Pencere <hwnd> -Ad 'Success' -Sure 30   # instead of a fixed wait
 powershell -File "${CLAUDE_SKILL_DIR}/uia.ps1" kapat -Pencere <hwnd>        # close one window
+powershell -File "${CLAUDE_SKILL_DIR}/uia.ps1" bosta                        # seconds since the user last touched mouse or keyboard, plus the front window
+powershell -File "${CLAUDE_SKILL_DIR}/uia.ps1" tikla -Pencere <hwnd> -Ad 'Send' -Onde   # mouse/focus only if really needed: waits for 5 s of user idle, then restores the cursor and the previous window
 
 # Browser without sign-in (playwright-cli)
 playwright-cli open https://example.com
@@ -52,6 +54,19 @@ Install the file search once: `winget install voidtools.Everything voidtools.Eve
 - **Reading files:** find the place first (`es`, Grep), then read the part with offset and limit.
 - **Same query twice:** never. Keep window handles and OAuth URLs once you have them.
 - **Safety:** these tools never click or type in browsers or terminals, and that limit is never worked around with another tool. Never type a password. Keep Everything's HTTP or ETP server switched off.
+
+## Background mode (default): never block the user's PC
+
+The user keeps working while you run jobs. A job must not take their mouse, keyboard or screen.
+
+1. **Pick the route that needs no screen, focus or mouse:** CLI, API, PowerShell, connectors; `playwright-cli` (separate profile); `uia` (its Invoke, Toggle, Select and Value actions run without focus or mouse).
+2. **Forbidden while the user may be working:** SendKeys, moving the mouse, bringing a window to the front, full-screen screenshots, desktop-control mouse takeover, overwriting the user's clipboard. `uia` does none of these by default: if a step needs the mouse or focus it does NOT do it and says why (exit code 9), and it does not restore a minimized window (it only leaves a note).
+3. **Browser:** open the tab in the background, do not bring it to the front, use one tab, never touch the tab the user has open.
+4. **When the foreground is truly needed (`-Onde`):** check `uia bosta` first. The helper waits until the user has been idle for 5 s (at most 30 s, then it gives up with exit code 10), and afterwards puts the cursor and the previous front window back. If the user stays active, do other work and retry later; never force it.
+5. **Long or heavy jobs:** hidden window and low priority: `Start-Process -WindowStyle Hidden`, process priority `BelowNormal` (`Idle` if very heavy); for scheduled jobs use Task Scheduler with `-Hidden` and `-RunOnlyIfIdle`. Avoid commands that open windows (`start`, `Invoke-Item`, converting a document by opening it in Word). `uia.ps1` already runs itself at `BelowNormal`.
+6. **While waiting for the user** (a sign-in, an approval) do not put a window in front of them; prepare the next step.
+7. **Clean up:** close the windows you opened (`uia ... kapat`) and leave no stray windows.
+8. **Limit:** a minimized WebView2 window (new Outlook) cannot be read in the background. Use the mail connector or an API, or `-Onde` while the user is idle.
 
 ## Known traps
 

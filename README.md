@@ -15,7 +15,7 @@ Built from hundreds of real corrections by one daily user. Every rule exists bec
 | `stage-by-stage` | One topic per message, one finding, at most one question. No walls of text for people who lose track. |
 | `terse-mode` | Few words. At most 3 lines when done, no chatter between tool calls, decide technical choices yourself, ask approval only for hard-to-undo things, never hand commands to the user. |
 | `token-economy` | Cheaper and faster sessions: no agents or plans for small work, read files in parts, load tool schemas and connectors on demand, loop bulk browser work inside the page, long-job estimates up front. |
-| `pc-accelerator` | Windows without screenshots: CLI/API first, instant file search with Everything (`es`, 102 s to 0.2 s), `playwright-cli` for pages, bundled **UI Automation helper** (`uia.ps1`) that reads and drives desktop apps as text, scripts + Task Scheduler for repeated work, screenshots only as the last resort. |
+| `pc-accelerator` | Windows without screenshots: CLI/API first, instant file search with Everything (`es`, 102 s to 0.2 s), `playwright-cli` for pages, bundled **UI Automation helper** (`uia.ps1`) that reads and drives desktop apps as text, scripts + Task Scheduler for repeated work, screenshots only as the last resort. **Works in the background by default:** no mouse takeover, no focus stealing, no popped-up windows, heavy jobs hidden and at low priority, so you keep using your PC. |
 | `advisor` | The assistant also acts as a senior technology advisor for non-developers: says "a better way exists" with a 4-line card (what, why, cost, one step), free options first, a ledger so rejected ideas are not repeated, plain-language "short notes" when an idea rests on a wrong assumption. |
 | `model-hierarchy` | Who does what: main session works, planner only plans big jobs, rescuer for crises, scout for scanning; routing table, agent brief template, guardrails, self-training rule. |
 
@@ -67,7 +67,7 @@ Claude Code için çalışma düzeni eklentisi: **3 ajan + 8 beceri**. Her becer
 - **stage-by-stage (etap etap):** her mesajda tek konu, tek bulgu, en fazla bir soru.
 - **terse-mode (az konuş):** iş bitince en fazla 3 satır, araç çağrıları arasında laf yok, teknik kararı kendin ver, komutu kullanıcıya verme.
 - **token-economy (token ekonomisi):** küçük işte ajan/plan yok, dosyayı parça parça oku, araç ve bağlayıcıları ihtiyaca göre aç, toplu işi sayfa içinde döngüyle yap.
-- **pc-accelerator (PC kullanımı):** ekran görüntüsünden önce CLI, Everything ile anında dosya arama, playwright-cli, kurulumsuz UI Automation (`uia.ps1`), betik + Görev Zamanlayıcı.
+- **pc-accelerator (PC kullanımı):** ekran görüntüsünden önce CLI, Everything ile anında dosya arama, playwright-cli, kurulumsuz UI Automation (`uia.ps1`), betik + Görev Zamanlayıcı. **Varsayılan arka planda çalışır:** fareyi oynatmaz, odağı çalmaz, pencere açmaz, ağır işi gizli ve düşük öncelikte yapar; sen PC'yi kullanmaya devam edersin.
 - **advisor (danışman):** "daha iyisi var" kartı, ücretsiz önce, öneri defteri, kısa bilgi ile eğitme.
 - **model-hierarchy (model hiyerarşisi):** ana oturum çalışır, planlayıcı yalnız büyük işte plan yazar, usta (Opus) kurtarır, iz-sürücü (Haiku) tarar.
 

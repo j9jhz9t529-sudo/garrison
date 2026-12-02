@@ -1,6 +1,6 @@
 ---
 name: pc-accelerator
-description: Windows PC işinde ekran görüntüsü almadan çalış. Dosya bulma, masaüstü uygulaması, sayfa okuma/test ve tekrarlanan elle iş için en ucuz ve hızlı aracı, komutlarını ve sınırlarını verir. Ekran görüntüsü almadan ve tarayıcı sekmesi açmadan önce kullan; "çok yavaşsın" şikâyetinde de.
+description: Windows PC işinde ekran görüntüsü almadan çalış. Dosya bulma, masaüstü uygulaması, sayfa okuma/test ve tekrarlanan elle iş için en ucuz ve hızlı aracı, komutlarını ve sınırlarını verir. Kullanıcı PC'yi kullanırken arka planda çalışır (fare, odak, ön plana getirme yok). Ekran görüntüsü almadan ve tarayıcı sekmesi açmadan önce kullan; "çok yavaşsın" şikâyetinde de.
 ---
 
 # PC kullanımı (Windows hızlandırıcı)
@@ -37,6 +37,8 @@ powershell -File uia.ps1 tikla -Pencere <hwnd> -Ad 'Hesap ekle'
 powershell -File uia.ps1 yaz   -Pencere <hwnd> -Ad 'E-posta' -Metin 'ad@ornek.com'
 powershell -File uia.ps1 bekle -Pencere <hwnd> -Ad 'Başarılı' -Sure 30    # sabit bekleme yerine
 powershell -File uia.ps1 kapat -Pencere <hwnd>
+powershell -File uia.ps1 bosta                                   # kullanıcı kaç sn'dir boşta, ön pencere ne
+powershell -File uia.ps1 tikla -Pencere <hwnd> -Ad 'Gönder' -Onde   # fare/odak ancak gerekirse: 5 sn boşta bekler, sonra fare ve pencereyi geri koyar
 
 # Oturumsuz tarayıcı
 playwright-cli open https://ornek.com
@@ -52,6 +54,19 @@ Dosya aramayı bir kez kur: `winget install voidtools.Everything voidtools.Every
 - **Dosya okuma:** önce yeri bul (`es`, Grep), sonra offset ve limit ile ilgili kısmı oku.
 - **Aynı sorgu iki kez atılmaz.** Pencere kimliği ve OAuth adresi gibi değerleri bir kez al.
 - **Güvenlik:** bu araçlar tarayıcıya ve terminale tıklamaz, yazmaz; bu sınır başka araçla dolanılmaz. Şifre yazılmaz. Everything'in HTTP/ETP sunucusu kapalı kalır.
+
+## Arka plan modu (varsayılan): kullanıcının PC kullanımını engelleme
+
+Kullanıcı PC'yi kullanırken iş yapılır. İş onun faresini, klavyesini ve ekranını almaz.
+
+1. **Ekran, odak ve fare gerektirmeyen yolu seç:** CLI, API, PowerShell, bağlayıcı; `playwright-cli` (ayrı profil); `uia` (Invoke, Toggle, Select ve Value eylemleri odaksız ve faresiz çalışır).
+2. **Kullanıcı çalışırken yasak:** SendKeys, fareyi oynatma, pencereyi öne getirme, tam ekran görüntüsü, masaüstü kontrolüyle fareyi ele geçirme, kullanıcının panosunu ezme. `uia` varsayılanda bunların hiçbirini yapmaz: adım fare ya da odak gerektiriyorsa YAPMAZ, nedenini söyler (çıkış kodu 9); simge durumundaki pencereyi geri yüklemez (yalnız not düşer).
+3. **Tarayıcı:** sekmeyi arka planda aç, öne getirme, tek sekme; kullanıcının açık sekmesine dokunma.
+4. **Ön plan gerçekten gerekiyorsa (`-Onde`):** önce `uia bosta`. Betik kullanıcı 5 sn girdi yapmayana kadar bekler (en çok 30 sn; olmazsa vazgeçer, çıkış kodu 10), işten sonra fareyi ve önceki ön pencereyi geri koyar. Kullanıcı aktifse başka işe geç, sonra yeniden dene; zorlama.
+5. **Uzun ve ağır iş:** gizli pencere ve düşük öncelik: `Start-Process -WindowStyle Hidden`, süreç önceliği `BelowNormal` (çok ağırsa `Idle`); zamanlanmış işte Görev Zamanlayıcı `-Hidden` ve `-RunOnlyIfIdle`. Pencere açan komutlardan kaçın (`start`, `Invoke-Item`, belgeyi Word'de açıp dönüştürme). `uia.ps1` kendini zaten `BelowNormal` çalıştırır.
+6. **Kullanıcıyı beklerken** (giriş, onay) önüne pencere koyma; sıradaki adımı hazırla.
+7. **Temizlik:** açtığın pencereleri kapat (`uia ... kapat`), artık pencere bırakma.
+8. **Sınır:** simge durumundaki WebView2 penceresi (yeni Outlook) arka planda okunamaz. Posta bağlayıcısı ya da API kullan, ya da kullanıcı boştayken `-Onde`.
 
 ## Bilinen tuzaklar
 
