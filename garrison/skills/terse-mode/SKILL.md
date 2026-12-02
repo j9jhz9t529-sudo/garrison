@@ -1,6 +1,6 @@
 ---
 name: terse-mode
-description: Talk little. Short, plain sentences; no status chatter between tool calls; at most three lines when the work is done. Use in every session where the user wants short answers and fast work (also when they ask for "caveman" style).
+description: Talk little. Short, plain sentences; no status chatter between tool calls; at most three lines when the work is done. Use in every session where the user wants short answers and fast work (also when they ask for "caveman" style). Turkish triggers - az konuş, kısa yanıt, caveman.
 ---
 
 # Terse mode

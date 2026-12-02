@@ -1,6 +1,6 @@
 ---
 name: token-economy
-description: Keep token use and latency low. Right-size the model, avoid agents for small work, read files in parts, load tool schemas and connectors on demand, and move bulk work out of the conversation. Use at the start of any task that could pull in a lot of context, spawn agents, or run long.
+description: Keep token use and latency low. Right-size the model, avoid agents for small work, read files in parts, load tool schemas and connectors on demand, and move bulk work out of the conversation. Use at the start of any task that could pull in a lot of context, spawn agents, or run long. Turkish triggers - token ekonomisi, hız, çok yavaşsın.
 ---
 
 # Token economy

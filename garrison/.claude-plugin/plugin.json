@@ -1,6 +1,6 @@
 {
   "name": "garrison",
-  "version": "1.1.0",
-  "description": "Working style for Claude Code: 3 subagents (usta/Opus, kalfa/Sonnet, iz-surucu/Haiku) + 7 skills (chess-mode, stage-by-stage, terse-mode, token-economy, pc-accelerator, advisor, model-hierarchy).",
+  "version": "1.2.0",
+  "description": "Working style for Claude Code: 3 subagents (usta/Opus, kalfa/Sonnet, iz-surucu/Haiku) + 8 skills in English and Turkish (garrison, chess-mode, stage-by-stage, terse-mode, token-economy, pc-accelerator, advisor, model-hierarchy).",
   "license": "MIT"
 }

@@ -1,6 +1,6 @@
 # Garrison
 
-A working style for [Claude Code](https://claude.com/claude-code), packaged as a plugin: **3 subagents + 7 skills**. Keep your main session on a mid-size model, push scanning to the cheapest one, call the strongest only when stuck, and make every session short-spoken, step-by-step, verified and token-frugal.
+A working style for [Claude Code](https://claude.com/claude-code), packaged as a plugin: **3 subagents + 8 skills**, each skill in English and Turkish. Keep your main session on a mid-size model, push scanning to the cheapest one, call the strongest only when stuck, and make every session short-spoken, step-by-step, verified and token-frugal.
 
 Built from hundreds of real corrections by one daily user. Every rule exists because something went wrong once.
 
@@ -10,6 +10,7 @@ Built from hundreds of real corrections by one daily user. Every rule exists bec
 
 | Skill | What it does |
 |---|---|
+| `garrison` | Core rules for every session: decide technical choices yourself, never push work back onto the user, a question is a job, finish one job, start small, plain reports, keep the record, finance guardrail (analysis only, no trading, no advice). Points to the other skills. |
 | `chess-mode` | Controlled change: read the position, think three moves ahead, prove the root cause, smallest patch, self-check, staged release, **never say "works" without end-to-end proof**. Release gate checklist, safe deletion, no silent stale data. |
 | `stage-by-stage` | One topic per message, one finding, at most one question. No walls of text for people who lose track. |
 | `terse-mode` | Few words. At most 3 lines when done, no chatter between tool calls, decide technical choices yourself, ask approval only for hard-to-undo things, never hand commands to the user. |
@@ -37,7 +38,7 @@ In Claude Code:
 /plugin install garrison@garrison
 ```
 
-Skills appear as `garrison:chess-mode`, `garrison:token-economy`, and so on. Ask for the agents by name, or let the main session delegate:
+Skills appear as `garrison:chess-mode`, `garrison:token-economy`, and so on (`garrison:garrison` is the core one). Ask for the agents by name, or let the main session delegate:
 
 ```
 Use iz-surucu to find where the session token is validated.
@@ -45,7 +46,7 @@ Use iz-surucu to find where the session token is validated.
 
 ## Notes
 
-- Skills are written in English and tell the model to answer in the user's language. The three agent prompts are in Turkish; edit `garrison/agents/*.md` freely.
+- **Two languages.** Every skill has `SKILL.md` (English, the one Claude loads, so the context stays small) and `SKILL.tr.md` (Turkish, same rules, for reading; rename it to `SKILL.md` if you want Claude to load the Turkish one). The English descriptions carry Turkish trigger words, so prompts like "satranç modu" or "etap etap" still wake the right skill. The skills tell the model to answer in the user's language. The three agent prompts are in Turkish; edit `garrison/agents/*.md` freely.
 - `usta` and `kalfa` mention two optional skills (`satranc-otokontrol`, `karpathy-guidelines`). `garrison:chess-mode` is the built-in equivalent of the first; without them the agents simply carry on.
 - `pc-accelerator` is Windows-only. `uia.ps1` refuses to touch browsers and terminals on purpose. Install the file search once: `winget install voidtools.Everything voidtools.Everything.Cli`.
 - Not included: hooks, personal or business-specific rules. Add your own rules next to these.
@@ -58,7 +59,9 @@ MIT
 
 # Garrison (Türkçe)
 
-Claude Code için çalışma düzeni eklentisi: **3 ajan + 7 beceri**.
+Claude Code için çalışma düzeni eklentisi: **3 ajan + 8 beceri**. Her becerinin İngilizce `SKILL.md` (Claude bunu yükler) ve Türkçe `SKILL.tr.md` (okumak için; Claude'a Türkçeyi yüklettirmek istersen adını `SKILL.md` yap) sürümü var.
+
+- **garrison (çekirdek):** teknik kararı sen ver, işi kullanıcıya yükleme, soru = iş, bir işi bitir, küçük başla, sade rapor, kaydı tut, finans kuralı (yalnız analiz, işlem ve tavsiye yok).
 
 - **chess-mode (satranç modu):** üç hamle sonrasını düşün, kök nedeni kanıtla, en küçük yama, otokontrol, kademeli yayın; uçtan uca kanıt yoksa "çalışıyor" deme.
 - **stage-by-stage (etap etap):** her mesajda tek konu, tek bulgu, en fazla bir soru.

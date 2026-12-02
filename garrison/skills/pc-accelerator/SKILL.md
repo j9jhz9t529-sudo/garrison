@@ -1,6 +1,6 @@
 ---
 name: pc-accelerator
-description: Windows PC work without screenshots. Picks the cheapest and fastest tool for finding files, driving desktop apps, reading or testing web pages and repeating manual work, with exact commands and limits. Use before taking a screenshot or opening a browser tab, and whenever the user says "you are too slow" on PC tasks.
+description: Windows PC work without screenshots. Picks the cheapest and fastest tool for finding files, driving desktop apps, reading or testing web pages and repeating manual work, with exact commands and limits. Use before taking a screenshot or opening a browser tab, and whenever the user says "you are too slow" on PC tasks. Turkish triggers - PC kullanımı, hızlandır, çok yavaşsın.
 ---
 
 # PC accelerator (Windows)
@@ -58,6 +58,19 @@ Install the file search once: `winget install voidtools.Everything voidtools.Eve
 - A minimized WebView2 window (new Outlook) does not expose its content. `uia` restores it but does not bring it to the front.
 - Opening the new Outlook with an app launcher can create a new window each time (nine piled up once). Find the open one with `pencereler -Ara`, close the extras with `kapat`.
 - Everything indexes for about 30 s after start. If `es` says "IPC not found", start `Everything.exe -startup`.
+
+## Windows and PowerShell traps
+
+- **Encoding (PowerShell 5.1):** `Get-Content` or `Set-Content -Encoding utf8` reads a UTF-8 file as ANSI, corrupts non-English letters and adds a BOM. Edit text and JSON with the editor tool, node, or `python -I`, not with PowerShell file writes.
+- **Python and Windows paths:** `\v`, `\t` and similar escapes in a path string silently corrupt it. Build the path with `/` or `chr(92)`.
+- **Non-ASCII patterns in remote scripts:** a regex with letters such as İ, Ğ or Ş sent with `Invoke-Command -FilePath` breaks on the far side and silently matches nothing. Use `-ScriptBlock` (inline) for those, and `-FilePath` only for ASCII scripts.
+- **Reading PDFs:** the file reader cannot draw PDF pages. Convert pages to PNG with `python -I` and pymupdf, then look at them.
+- **Disk size:** Bash `du` can under-report the system drive. Measure with PowerShell and a small C# directory walk. When the drive fills, look first at security-software logs, the hibernation file and leftover browser profiles in the temp folder.
+- **Controlled Folder Access (ransomware protection):** it blocks scripts from moving or deleting files in Documents and Desktop. Inside one admin script, allow the app temporarily and remove the permission in a `finally` block.
+- **Heavy disk work** (hundreds of GB of zips, DISM): run it at low priority, and say the free disk space first.
+- **Cloud virtual drives:** never load a browser extension or an automation file from a cloud virtual drive. At start-up the browser opens before the drive, and the extension silently fails to load. Load from a local folder and keep the drive only as the source.
+- **Installing a program:** before installing, say in one line which account it will sign in with and what it will start syncing. A default install can start backing up whole user folders.
+- **Browsers:** never close or restart the user's browser; work in one tab. Use a tool that can click (the browser extension), not a read-only desktop-control tool, and do not hand the user click paths. On a shared browser profile, changing the signed-in account on a site breaks the other sessions' work on that site: warn them first, and switch back when done.
 
 ## Measured once
 

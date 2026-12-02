@@ -1,6 +1,6 @@
 ---
 name: model-hierarchy
-description: Garrison's division of work between models and agents. The default main session does the work itself; a planning model only plans big jobs; the strongest model rescues; the cheapest model scans. Includes routing rules and a brief template for delegation. Use when deciding whether to delegate, which agent to call, or how to write an agent brief.
+description: Garrison's division of work between models and agents. The default main session does the work itself; a planning model only plans big jobs; the strongest model rescues; the cheapest model scans. Includes routing rules and a brief template for delegation. Use when deciding whether to delegate, which agent to call, or how to write an agent brief. Turkish triggers - model iş bölümü, usta, kalfa, iz sürücü.
 ---
 
 # Model hierarchy

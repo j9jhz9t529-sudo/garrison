@@ -1,6 +1,6 @@
 ---
 name: chess-mode
-description: Controlled-change method for any code, automation, integration, deployment or data change. Read the position, think three moves ahead, prove the root cause, make the smallest patch, self-check, release in stages, and never say "works" without end-to-end proof. Use before any non-trivial edit, release, migration or live-data operation.
+description: Controlled-change method for any code, automation, integration, deployment or data change. Read the position, think three moves ahead, prove the root cause, make the smallest patch, self-check, release in stages, and never say "works" without end-to-end proof. Use before any non-trivial edit, release, migration or live-data operation. Turkish triggers - satranç modu, otokontrol, canlıya alma, kök neden.
 ---
 
 # Chess mode: think three moves ahead, then verify
@@ -15,7 +15,7 @@ The goal is not the fastest change. The goal is a change you can prove.
 4. **Smallest patch.** Touch only what the fix needs. Keep existing data, queues, credentials and working features. Start no unrelated work.
 5. **Self-check.** Syntax, unit and integration tests, the new scenario, the old scenario (regression), identity and session correctness, data integrity, safe re-run (idempotency), retry after failure, rollback.
 6. **Release in stages.** First find out which commit or version is live. If live came from a branch that is not in main, do not release from main (it drops that work): merge the live commit and your patch in a separate worktree. Never overwrite a running service blindly. Verify the deploy as its own step. Run no automatic action that needs approval without it.
-7. **Prove it live.** If you did not test end to end, do not say "works". Say what was only checked statically.
+7. **Prove it live.** If you did not test end to end, do not say "works". Say what was only checked statically. In a live system, try every change (UI, server, bot, extension endpoint) end to end with a test account before release; a unit test or a syntax check alone is not enough. A commit or a push is not "done": done means live, and seen working in the real environment with the real roles (desktop and phone width).
 8. **Report the next move.** What changed, what was tested, what is still unverified, the one step needed, and how to roll back.
 
 ## Release gate (all boxes, or do not say "done")

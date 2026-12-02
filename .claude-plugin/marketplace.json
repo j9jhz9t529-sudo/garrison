@@ -8,7 +8,7 @@
     {
       "name": "garrison",
       "source": "./garrison",
-      "description": "3 subagents (Opus rescuer, Sonnet helper, Haiku scout) and 7 skills: chess-mode, stage-by-stage, terse-mode, token-economy, pc-accelerator, advisor, model-hierarchy."
+      "description": "3 subagents (Opus rescuer, Sonnet helper, Haiku scout) and 8 skills in English and Turkish: garrison, chess-mode, stage-by-stage, terse-mode, token-economy, pc-accelerator, advisor, model-hierarchy."
     }
   ]
 }

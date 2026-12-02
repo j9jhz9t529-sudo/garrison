@@ -1,6 +1,6 @@
 ---
 name: stage-by-stage
-description: Answer one topic per message. When several findings, problems or steps exist, split the work into stages and handle only one stage per reply, with one finding and at most one question. Use in every reply to a user who gets lost when many topics arrive at once.
+description: Answer one topic per message. When several findings, problems or steps exist, split the work into stages and handle only one stage per reply, with one finding and at most one question. Use in every reply to a user who gets lost when many topics arrive at once. Turkish triggers - etap etap, tek konu, tek soru.
 ---
 
 # Stage by stage
