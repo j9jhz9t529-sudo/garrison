@@ -1,6 +1,6 @@
 {
   "name": "garrison",
-  "version": "1.0.0",
-  "description": "Model hierarchy for Claude Code: usta (Opus, crisis solver), kalfa (Sonnet, parallel helper), iz-surucu (Haiku, read-only scout).",
+  "version": "1.1.0",
+  "description": "Working style for Claude Code: 3 subagents (usta/Opus, kalfa/Sonnet, iz-surucu/Haiku) + 7 skills (chess-mode, stage-by-stage, terse-mode, token-economy, pc-accelerator, advisor, model-hierarchy).",
   "license": "MIT"
 }

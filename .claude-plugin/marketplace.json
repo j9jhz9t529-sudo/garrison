@@ -1,6 +1,6 @@
 {
   "name": "garrison",
-  "description": "Model hierarchy subagents for Claude Code: cheap scout, mid-size helper, strongest-model rescuer.",
+  "description": "Working style plugin for Claude Code: model-hierarchy subagents plus skills for verified, short, step-by-step, token-frugal work.",
   "owner": {
     "name": "Garrison"
   },
@@ -8,7 +8,7 @@
     {
       "name": "garrison",
       "source": "./garrison",
-      "description": "Model hierarchy for Claude Code: three subagents (usta/Opus, kalfa/Sonnet, iz-surucu/Haiku) so the cheap model scans, the default model works, and the strongest model only rescues."
+      "description": "3 subagents (Opus rescuer, Sonnet helper, Haiku scout) and 7 skills: chess-mode, stage-by-stage, terse-mode, token-economy, pc-accelerator, advisor, model-hierarchy."
     }
   ]
 }
