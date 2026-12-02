@@ -1,0 +1,14 @@
+{
+  "name": "garrison",
+  "description": "Model hierarchy subagents for Claude Code: cheap scout, mid-size helper, strongest-model rescuer.",
+  "owner": {
+    "name": "Garrison"
+  },
+  "plugins": [
+    {
+      "name": "garrison",
+      "source": "./garrison",
+      "description": "Model hierarchy for Claude Code: three subagents (usta/Opus, kalfa/Sonnet, iz-surucu/Haiku) so the cheap model scans, the default model works, and the strongest model only rescues."
+    }
+  ]
+}

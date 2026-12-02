@@ -1,0 +1,6 @@
+{
+  "name": "garrison",
+  "version": "1.0.0",
+  "description": "Model hierarchy for Claude Code: usta (Opus, crisis solver), kalfa (Sonnet, parallel helper), iz-surucu (Haiku, read-only scout).",
+  "license": "MIT"
+}
